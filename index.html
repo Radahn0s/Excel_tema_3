@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Excel - K67-K70: Sortare, Filtre și Formule</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    :root { --green:#00c896; --teal:#007a6e; --bg:#0a0f14; --surface:#111820; --surface2:#18232e; --border:rgba(0,200,150,0.15); --text:#e8f4f0; --muted:#7a9e94; }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Outfit',sans-serif; background:var(--bg); color:var(--text); height:100vh; overflow:hidden; display:flex; flex-direction:column; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; padding:14px 32px; background:var(--surface); border-bottom:1px solid var(--border); flex-shrink:0; }
+    .logo { display:flex; align-items:center; gap:12px; font-size:20px; font-weight:800; letter-spacing:-0.5px; }
+    .logo-icon { width:36px; height:36px; background:linear-gradient(135deg,var(--green),var(--teal)); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:18px; }
+    .progress-bar { flex:1; max-width:300px; margin:0 40px; height:4px; background:var(--surface2); border-radius:2px; overflow:hidden; }
+    .progress-fill { height:100%; background:linear-gradient(90deg,var(--green),var(--teal)); border-radius:2px; transition:width 0.4s ease; }
+    .slide-counter { font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--muted); }
+    .main { display:flex; flex:1; overflow:hidden; }
+    .sidebar { width:240px; background:var(--surface); border-right:1px solid var(--border); padding:20px 0; overflow-y:auto; flex-shrink:0; }
+    .sidebar-title { font-size:10px; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:var(--muted); padding:0 20px 12px; }
+    .sidebar-item { display:flex; align-items:center; gap:12px; padding:12px 20px; cursor:pointer; transition:all 0.2s; border-left:3px solid transparent; }
+    .sidebar-item:hover { background:var(--surface2); }
+    .sidebar-item.active { background:rgba(0,200,150,0.08); border-left-color:var(--green); }
+    .sidebar-item.active .item-code { color:var(--green); }
+    .item-code { font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:600; color:var(--muted); min-width:36px; }
+    .item-label { font-size:13px; line-height:1.3; }
+    .content-area { flex:1; overflow:hidden; position:relative; }
+    .slide { position:absolute; inset:0; opacity:0; transform:translateY(20px); transition:all 0.4s ease; pointer-events:none; overflow-y:auto; padding:32px 40px; }
+    .slide.active { opacity:1; transform:translateY(0); pointer-events:all; }
+    .slide-title { font-size:28px; font-weight:800; letter-spacing:-0.5px; margin-bottom:6px; }
+    .slide-subtitle { color:var(--muted); font-size:15px; margin-bottom:28px; }
+    .cards-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px; transition:border-color 0.2s; }
+    .card:hover { border-color:rgba(0,200,150,0.35); }
+    .card-header { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+    .card-icon { font-size:22px; }
+    .card-title { font-size:15px; font-weight:700; }
+    .card p { font-size:13px; color:var(--muted); line-height:1.6; margin-bottom:8px; }
+    .tag { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:11px; background:var(--surface2); border:1px solid var(--border); color:var(--green); padding:3px 8px; border-radius:4px; margin:2px 2px 2px 0; }
+    .steps { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:16px; }
+    .steps h3 { font-size:16px; font-weight:700; margin-bottom:18px; color:var(--green); }
+    .step-item { display:flex; gap:16px; margin-bottom:16px; }
+    .step-num { width:28px; height:28px; background:linear-gradient(135deg,var(--green),var(--teal)); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0; color:#000; }
+    .step-body strong { display:block; font-size:14px; margin-bottom:4px; }
+    .step-body p, .step-body li { font-size:13px; color:var(--muted); line-height:1.6; }
+    .step-body ul { padding-left:16px; }
+    .highlight-box { background:rgba(0,200,150,0.07); border:1px solid rgba(0,200,150,0.25); border-radius:10px; padding:16px 20px; margin:16px 0; font-size:13px; line-height:1.6; }
+    .highlight-box strong { color:var(--green); }
+    .warn-box { background:rgba(255,180,0,0.07); border:1px solid rgba(255,180,0,0.25); border-radius:10px; padding:16px 20px; margin:16px 0; font-size:13px; line-height:1.6; }
+    .menu-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; padding:8px 0; }
+    .menu-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:24px 20px; cursor:pointer; transition:all 0.25s; text-align:center; }
+    .menu-card:hover { background:var(--surface2); border-color:var(--green); transform:translateY(-4px); box-shadow:0 12px 30px rgba(0,200,150,0.15); }
+    .menu-card-icon { font-size:36px; margin-bottom:12px; }
+    .menu-card-title { font-size:14px; font-weight:700; margin-bottom:6px; }
+    .menu-card-desc { font-size:12px; color:var(--muted); line-height:1.4; }
+    .nav-footer { display:flex; align-items:center; justify-content:flex-end; gap:10px; padding:14px 32px; background:var(--surface); border-top:1px solid var(--border); flex-shrink:0; }
+    .nav-btn { display:flex; align-items:center; gap:6px; background:var(--surface2); border:1px solid var(--border); color:var(--text); padding:10px 20px; border-radius:8px; cursor:pointer; font-family:'Outfit',sans-serif; font-size:14px; font-weight:600; transition:all 0.2s; }
+    .nav-btn:hover:not(:disabled) { border-color:var(--green); color:var(--green); }
+    .nav-btn:disabled { opacity:0.3; cursor:not-allowed; }
+    .nav-btn.primary { background:linear-gradient(135deg,var(--green),var(--teal)); border-color:transparent; color:#000; }
+    .nav-btn.primary:hover:not(:disabled) { opacity:0.9; color:#000; }
+    ::-webkit-scrollbar { width:6px; }
+    ::-webkit-scrollbar-track { background:transparent; }
+    ::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+    .two-col { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .code-block { background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:10px 14px; margin:8px 0; font-family:'JetBrains Mono',monospace; font-size:12px; }
+    .fn { color:var(--green); }
+    .cm { color:var(--muted); }
+    /* ── ZONE IMAGINI ── */
+    .img-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:20px; }
+    .img-row img { width:100%; height:320px; object-fit:contain; border-radius:10px; background:#0d1a24; border:1px solid rgba(0,200,150,0.15); display:block; }
+
+    /* ── TABLET ── */
+    @media (max-width:900px) {
+        .sidebar { display:none; }
+        .two-col { grid-template-columns:1fr; }
+        .menu-grid { grid-template-columns:1fr 1fr; }
+        .slide { padding:24px 20px; }
+        .img-row img { height:220px; }
+    }
+
+    /* ── MOBIL ── */
+    @media (max-width:600px) {
+        body { height:auto; overflow:auto; }
+        .topbar { padding:10px 16px; }
+        .progress-bar { margin:0 16px; max-width:none; }
+        .main { flex-direction:column; overflow:visible; height:auto; }
+        .content-area { overflow:visible; position:static; height:auto; }
+        .slide { position:static; opacity:1; transform:none; pointer-events:all;
+                 display:none; padding:16px; overflow:visible; }
+        .slide.active { display:block; }
+        .slide-title { font-size:20px; }
+        .slide-subtitle { font-size:13px; margin-bottom:16px; }
+        .menu-grid { grid-template-columns:1fr 1fr; gap:10px; }
+        .menu-card { padding:16px 12px; }
+        .menu-card-icon { font-size:26px; margin-bottom:8px; }
+        .menu-card-title { font-size:12px; }
+        .menu-card-desc { display:none; }
+        .menu-card[style*="span 2"] { grid-column:span 2; }
+        .two-col { grid-template-columns:1fr; }
+        .cards-grid { grid-template-columns:1fr; }
+        .steps { padding:16px; }
+        .steps h3 { font-size:14px; margin-bottom:12px; }
+        .step-body strong { font-size:13px; }
+        .step-body p, .step-body li { font-size:12px; }
+        .img-row { grid-template-columns:1fr; }
+        .img-row img { height:180px; }
+        .nav-footer { padding:10px 16px; position:sticky; bottom:0; z-index:10; }
+        .nav-btn { padding:8px 14px; font-size:13px; }
+        .highlight-box, .warn-box { font-size:12px; padding:12px 14px; }
+        .tag { font-size:10px; padding:2px 6px; }
+        .code-block { font-size:11px; padding:8px 10px; }
+        .card { padding:14px; }
+    }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="logo"><div class="logo-icon">📘</div></div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:16%"></div></div>
+    <div class="slide-counter" id="slideCounter">1 / 6</div>
+</div>
+
+<div class="main">
+    <div class="sidebar">
+        <div class="sidebar-title">Subiecte</div>
+        <div class="sidebar-item active" onclick="goTo(0)" id="nav-0"><span class="item-code">Menu</span><span class="item-label">Pagina principală</span></div>
+        <div class="sidebar-item" onclick="goTo(1)" id="nav-1"><span class="item-code">01</span><span class="item-label">Formatare condiționată</span></div>
+        <div class="sidebar-item" onclick="goTo(2)" id="nav-2"><span class="item-code">02</span><span class="item-label">Sortarea datelor</span></div>
+        <div class="sidebar-item" onclick="goTo(3)" id="nav-3"><span class="item-code">03</span><span class="item-label">Tipuri de filtre</span></div>
+        <div class="sidebar-item" onclick="goTo(4)" id="nav-4"><span class="item-code">04</span><span class="item-label">Tipuri de referințe</span></div>
+        <div class="sidebar-item" onclick="goTo(5)" id="nav-5"><span class="item-code">05</span><span class="item-label">Formule și funcții</span></div>
+    </div>
+
+    <div class="content-area">
+
+        <!-- SLIDE 0: MENU -->
+        <div class="slide active" id="slide-0">
+            <div class="slide-title">📘 Sortare, Filtre și Formule</div>
+            <div class="slide-subtitle">Selectează un subiect pentru a continua</div>
+            <div class="menu-grid">
+                <div class="menu-card" onclick="goTo(1)"><div class="menu-card-icon">🌈</div><div class="menu-card-title">Formatare condiționată</div><div class="menu-card-desc">Evidențierea automată a datelor pe baza regulilor definite</div></div>
+                <div class="menu-card" onclick="goTo(2)"><div class="menu-card-icon">🔀</div><div class="menu-card-title">Sortarea datelor</div><div class="menu-card-desc">Tipuri de sortare, criterii multiple, sortare personalizată</div></div>
+                <div class="menu-card" onclick="goTo(3)"><div class="menu-card-icon">🔍</div><div class="menu-card-title">Tipuri de filtre</div><div class="menu-card-desc">AutoFilter, Advanced Filter, selectarea informației</div></div>
+                <div class="menu-card" onclick="goTo(4)"><div class="menu-card-icon">🔗</div><div class="menu-card-title">Tipuri de referințe</div><div class="menu-card-desc">Relative, absolute ($), mixte — copierea formulelor</div></div>
+                <div class="menu-card" onclick="goTo(5)" style="grid-column:span 2"><div class="menu-card-icon">📐</div><div class="menu-card-title">Operatori, formule și funcții</div><div class="menu-card-desc">Structura formulelor, operatori, categorii de funcții</div></div>
+            </div>
+        </div>
+
+        <!-- SLIDE 1: K67 — Formatare condiționată -->
+        <div class="slide" id="slide-1">
+            <div class="slide-title">🌈 Formatare condiționată</div>
+            <div class="slide-subtitle">Formatarea automată a celulelor în funcție de valorile lor</div>
+            <div class="highlight-box"><strong>💡 Ce este?</strong> Formatarea condiționată aplică automat formatare vizuală (culori, fonturi, icoane, bare) pe celule care îndeplinesc anumite condiții — fără formule manuale.</div>
+            <div class="steps">
+                <h3>📋 Tipuri de reguli și pași</h3>
+                <div class="step-item"><div class="step-num">1</div><div class="step-body"><strong>Highlight Cells Rules</strong><ul><li>Home → Conditional Formatting → <strong>Highlight Cells Rules</strong></li><li>Greater Than / Less Than / Between / Equal To / Text that Contains / Duplicate Values</li><li>Alege culoarea de evidențiere → OK</li></ul></div></div>
+                <div class="step-item"><div class="step-num">2</div><div class="step-body"><strong>Top/Bottom Rules</strong><ul><li>Top 10 Items / Top 10% / Bottom 10 Items / Above Average / Below Average</li><li>Evidențiază automat valorile extreme dintr-un set</li></ul></div></div>
+                <div class="step-item"><div class="step-num">3</div><div class="step-body"><strong>Data Bars, Color Scales, Icon Sets</strong><ul><li><strong>Data Bars</strong> — bare orizontale proporționale cu valoarea</li><li><strong>Color Scales</strong> — gradient de culori bazat pe magnitudine</li><li><strong>Icon Sets</strong> — icoane (săgeți, semafoare, stele) bazate pe praguri</li></ul></div></div>
+                <div class="step-item"><div class="step-num">4</div><div class="step-body"><strong>New Rule cu formulă</strong><ul><li>Home → Conditional Formatting → <strong>New Rule… → Use a formula</strong></li><li>Ex: <code>=A1&gt;AVERAGE($A:$A)</code></li></ul></div></div>
+                <div class="step-item"><div class="step-num">5</div><div class="step-body"><strong>Manage Rules</strong><ul><li>Home → Conditional Formatting → <strong>Manage Rules…</strong></li><li>Editează, șterge, schimbă ordinea, setează „Stop If True"</li></ul></div></div>
+            </div>
+            <div class="warn-box"><strong>⚠️ Atenție:</strong> Regulile se aplică în ordine — prima regulă care se potrivește câștigă (dacă „Stop If True" e bifat). Ordinea contează!</div>
+            <!-- IMAGINI SLIDE 1 — pune calea screenshot-ului in src="" -->
+            <div class="img-row">
+                <img src="Screenshot 2026-03-19 200629.png">
+                <img src="Screenshot 2026-03-19 200743.png">
+            </div>
+        </div>
+
+        <!-- SLIDE 2: K68 — Sortare -->
+        <div class="slide" id="slide-2">
+            <div class="slide-title">🔀 Sortarea datelor</div>
+            <div class="slide-subtitle">Tipuri de sortare și criterii multiple în Excel</div>
+            <div class="two-col">
+                <div class="steps">
+                    <h3>📋 Sortare simplă</h3>
+                    <div class="step-item"><div class="step-num">1</div><div class="step-body"><strong>Sortare rapidă A→Z / Z→A</strong><ul><li>Click în coloana după care sortezi</li><li>Data → <strong>Sort A to Z</strong> sau <strong>Sort Z to A</strong></li></ul></div></div>
+                    <div class="step-item"><div class="step-num">2</div><div class="step-body"><strong>Tipuri de sortare</strong><ul><li>Text: A–Z sau Z–A (alfabetic)</li><li>Numere: Smallest to Largest / Largest to Smallest</li><li>Date: Oldest to Newest / Newest to Oldest</li><li>Culori celule / culori font / icoane</li></ul></div></div>
+                </div>
+                <div class="steps">
+                    <h3>📋 Sortare avansată</h3>
+                    <div class="step-item"><div class="step-num">1</div><div class="step-body"><strong>Criterii multiple</strong><ul><li>Data → <strong>Sort…</strong> → dialogul Sort</li><li><strong>Add Level</strong> pentru criteriu suplimentar</li><li>Ex: Sort by „Departament" A→Z, Then by „Salariu" Largest to Smallest</li></ul></div></div>
+                    <div class="step-item"><div class="step-num">2</div><div class="step-body"><strong>Opțiuni avansate</strong><ul><li><strong>Options…</strong> → Case sensitive</li><li>Sort Left to Right (sortare coloane)</li><li>My data has headers</li></ul></div></div>
+                    <div class="step-item"><div class="step-num">3</div><div class="step-body"><strong>Sortare după listă personalizată</strong><ul><li>Order → Custom List… → alege sau creează lista</li><li>Ex: „Jan, Feb, Mar…" sau „Low, Medium, High"</li></ul></div></div>
+                </div>
+            </div>
+            <div class="highlight-box"><strong>📌 Important:</strong> Înainte de sortare, selectează ÎNTREGUL tabel. Dacă selectezi doar o coloană, răspunde <em>Expand the selection</em> pentru a păstra rândurile intacte.</div>
+            <!-- IMAGINI SLIDE 2 — pune calea screenshot-ului in src="" -->
+            <div class="img-row">
+                <img src="Screenshot 2026-03-19 200938.png">
+                <img src="Screenshot 2026-03-19 201128.png">
+            </div>
+        </div>
+
+        <!-- SLIDE 3: K69 — Filtre -->
+        <div class="slide" id="slide-3">
+            <div class="slide-title">🔍 Tipuri de filtre</div>
+            <div class="slide-subtitle">AutoFilter și Advanced Filter pentru selectarea informației</div>
+            <div class="two-col">
+                <div class="steps">
+                    <h3>🔽 AutoFilter</h3>
+                    <div class="step-item"><div class="step-num">1</div><div class="step-body"><strong>Activare AutoFilter</strong><ul><li>Click în tabel → Data → <strong>Filter</strong> (Ctrl+Shift+L)</li><li>Apar săgeți ▼ în antetul fiecărei coloane</li></ul></div></div>
+                    <div class="step-item"><div class="step-num">2</div><div class="step-body"><strong>Tipuri de filtrare</strong><ul><li><strong>Number Filters</strong>: equals, greater than, between, Top 10, Above Average</li><li><strong>Text Filters</strong>: contains, begins with, ends with</li><li><strong>Date Filters</strong>: This Week, Last Month, Q1, After…</li></ul></div></div>
+                    <div class="step-item"><div class="step-num">3</div><div class="step-body"><strong>Eliminare filtre</strong><ul><li>Data → <strong>Clear</strong> — elimină TOATE filtrele</li><li>Data → Filter — dezactivează AutoFilter complet</li></ul></div></div>
+                </div>
+                <div class="steps">
+                    <h3>📊 Advanced Filter</h3>
+                    <div class="step-item"><div class="step-num">1</div><div class="step-body"><strong>Pregătire zona de criterii</strong><ul><li>Creează o zonă separată cu antetele dorite și valorile-criteriu dedesubt</li><li>Valorile pe același rând = condiție AND</li><li>Valorile pe rânduri diferite = condiție OR</li></ul></div></div>
+                    <div class="step-item"><div class="step-num">2</div><div class="step-body"><strong>Aplicare Advanced Filter</strong><ul><li>Data → <strong>Advanced</strong></li><li>List range: tabelul de date | Criteria range: zona criteriilor</li><li>Filter in-place SAU Copy to another location</li></ul></div></div>
+                    <div class="step-item"><div class="step-num">3</div><div class="step-body"><strong>Valori unice</strong><ul><li>Bifează <strong>Unique records only</strong> pentru a elimina duplicatele</li></ul></div></div>
+                </div>
+            </div>
+            <!-- IMAGINI SLIDE 3 — pune calea screenshot-ului in src="" -->
+            <div class="img-row">
+                <img src="Screenshot 2026-03-19 201948.png">
+                <img src="Screenshot 2026-03-19 202216.png">
+            </div>
+        </div>
+
+        <!-- SLIDE 4: K70 — Referințe -->
+        <div class="slide" id="slide-4">
+            <div class="slide-title">🔗 Tipuri de referințe</div>
+            <div class="slide-subtitle">Referințe relative, absolute și mixte în formule Excel</div>
+            <div class="highlight-box"><strong>💡 De ce contează?</strong> Când copiezi o formulă în altă celulă, referințele se ajustează (sau nu) în funcție de tipul lor.</div>
+            <div class="cards-grid">
+                <div class="card"><div class="card-header"><span class="card-icon">↗️</span><span class="card-title">Referință relativă</span></div><p>Se ajustează automat când copiezi formula. Coloanele și rândurile se schimbă relativ la noua poziție.</p><div class="code-block"><span class="fn">=A1+B1</span><br><span class="cm">→ copiat în jos: =A2+B2, =A3+B3</span></div><span class="tag">A1</span><span class="tag">B3</span></div>
+                <div class="card"><div class="card-header"><span class="card-icon">📌</span><span class="card-title">Referință absolută ($)</span></div><p>NU se ajustează la copiere. Semnul $ blochează coloana și/sau rândul.</p><div class="code-block"><span class="fn">=$A$1*B1</span><br><span class="cm">→ copiat oriunde: $A$1 rămâne fix</span></div><span class="tag">$A$1</span><span class="tag">F4</span></div>
+                <div class="card"><div class="card-header"><span class="card-icon">↕️</span><span class="card-title">Referință mixtă</span></div><p>Blochează fie coloana, fie rândul. Celălalt element se ajustează.</p><div class="code-block"><span class="fn">=$A1</span> <span class="cm">(coloana fixă)</span><br><span class="fn">=A$1</span> <span class="cm">(rândul fix)</span></div><span class="tag">$A1</span><span class="tag">A$1</span></div>
+            </div>
+            <div class="steps" style="margin-top:16px">
+                <h3>⌨️ Cum schimbi tipul de referință</h3>
+                <div class="step-item"><div class="step-num">F4</div><div class="step-body"><strong>Tasta F4 — ciclu prin tipurile de referință</strong><ul><li>Click pe referința din formula bar → apasă F4 repetat</li><li><code>A1</code> → <code>$A$1</code> → <code>A$1</code> → <code>$A1</code> → <code>A1</code></li></ul></div></div>
+                <div class="step-item"><div class="step-num">💡</div><div class="step-body"><strong>Când să folosești referințe absolute</strong><ul><li>Rata TVA fixă: <code>=B2*$E$1</code></li><li>Tabel de înmulțire: <code>=$A2*B$1</code></li></ul></div></div>
+            </div>
+            <!-- IMAGINI SLIDE 4 — pune calea screenshot-ului in src="" -->
+            <div class="img-row">
+                <img src="Screenshot 2026-03-19 202625.png">
+                <img src="Screenshot 2026-03-19 202520.png">
+            </div>
+        </div>
+
+        <!-- SLIDE 5: Formule și funcții -->
+        <div class="slide" id="slide-5">
+            <div class="slide-title">📐 Operatori, formule și funcții</div>
+            <div class="slide-subtitle">Structura formulelor, operatori și categorii de funcții</div>
+            <div class="two-col">
+                <div class="steps">
+                    <h3>➕ Operatori</h3>
+                    <div class="step-item"><div class="step-num">M</div><div class="step-body"><strong>Matematici</strong><span class="tag">+ adunare</span><span class="tag">- scădere</span><span class="tag">* înmulțire</span><span class="tag">/ împărțire</span><span class="tag">^ putere</span><span class="tag">% procent</span></div></div>
+                    <div class="step-item"><div class="step-num">R</div><div class="step-body"><strong>Relaționali (returnează TRUE/FALSE)</strong><span class="tag">= egal</span><span class="tag">&lt;&gt; diferit</span><span class="tag">&gt; mai mare</span><span class="tag">&lt; mai mic</span><span class="tag">&gt;= mai mare egal</span><span class="tag">&lt;= mai mic egal</span></div></div>
+                    <div class="step-item"><div class="step-num">T</div><div class="step-body"><strong>Text și referință</strong><span class="tag">&amp; concatenare text</span><span class="tag">: interval (A1:A10)</span><span class="tag">, unire argumente</span></div></div>
+                </div>
+                <div>
+                    <div class="steps">
+                        <h3>📚 Categorii de funcții</h3>
+                        <div class="step-item"><div class="step-num">∑</div><div class="step-body"><strong>Matematice</strong><span class="tag">SUM</span><span class="tag">SUMIF</span><span class="tag">ROUND</span><span class="tag">ABS</span><span class="tag">SQRT</span><span class="tag">INT</span></div></div>
+                        <div class="step-item"><div class="step-num">📊</div><div class="step-body"><strong>Statistice</strong><span class="tag">AVERAGE</span><span class="tag">COUNT</span><span class="tag">MAX</span><span class="tag">MIN</span><span class="tag">COUNTIF</span><span class="tag">AVERAGEIF</span></div></div>
+                        <div class="step-item"><div class="step-num">🔤</div><div class="step-body"><strong>Text</strong><span class="tag">LEFT</span><span class="tag">RIGHT</span><span class="tag">MID</span><span class="tag">LEN</span><span class="tag">TRIM</span><span class="tag">CONCATENATE</span></div></div>
+                        <div class="step-item"><div class="step-num">🔍</div><div class="step-body"><strong>Căutare și referință</strong><span class="tag">VLOOKUP</span><span class="tag">HLOOKUP</span><span class="tag">INDEX</span><span class="tag">MATCH</span><span class="tag">XLOOKUP</span></div></div>
+                        <div class="step-item"><div class="step-num">✔️</div><div class="step-body"><strong>Logice</strong><span class="tag">IF</span><span class="tag">AND</span><span class="tag">OR</span><span class="tag">NOT</span><span class="tag">IFERROR</span><span class="tag">IFS</span></div></div>
+                    </div>
+                    <div class="highlight-box"><strong>⌨️ Introducere formulă:</strong><br>1. Click în celulă → tastează <strong>=</strong><br>2. Tastează numele funcției → apare lista sugestii<br>3. Apasă Tab pentru completare automată<br>4. Selectează argumentele → <strong>Enter</strong><br>5. Copierea formulei: Ctrl+C → Ctrl+V sau trage mânerul</div>
+                </div>
+            </div>
+            <!-- IMAGINI SLIDE 5 — pune calea screenshot-ului in src="" -->
+            <div class="img-row">
+                <img src="Screenshot 2026-03-19 202934.png">
+                <img src="Screenshot 2026-03-19 203200.png">
+            </div>
+        </div>
+
+    </div><!-- end content-area -->
+</div>
+
+<div class="nav-footer">
+    <button class="nav-btn" id="prevBtn" onclick="prevSlide()" disabled>◄ Înapoi</button>
+    <button class="nav-btn primary" id="nextBtn" onclick="nextSlide()">Înainte ►</button>
+</div>
+
+<script>
+    let current = 0;
+    const total = 6;
+    function goTo(n) {
+        if (n < 0 || n >= total) return;
+        document.getElementById('slide-' + current).classList.remove('active');
+        document.getElementById('nav-' + current).classList.remove('active');
+        current = n;
+        document.getElementById('slide-' + current).classList.add('active');
+        document.getElementById('nav-' + current).classList.add('active');
+        document.getElementById('slideCounter').textContent = (current + 1) + ' / ' + total;
+        document.getElementById('progressFill').style.width = ((current + 1) / total * 100) + '%';
+        document.getElementById('prevBtn').disabled = current === 0;
+        document.getElementById('nextBtn').disabled = current === total - 1;
+    }
+    function nextSlide() { goTo(current + 1); }
+    function prevSlide() { goTo(current - 1); }
+    document.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight') nextSlide();
+        if (e.key === 'ArrowLeft') prevSlide();
+    });
+</script>
+</body>
+</html>
